@@ -22,6 +22,10 @@ public class TicketRepository {
         return jpaRepository.findById(id);
     }
 
+    public List<TicketEntity> findAll() {
+        return jpaRepository.findAll();
+    }
+
     public List<TicketEntity> findByProductId(Long productId) {
         return jpaRepository.findByProductId(productId);
     }
