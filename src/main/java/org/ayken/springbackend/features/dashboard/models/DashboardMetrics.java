@@ -1,6 +1,6 @@
 package org.ayken.springbackend.features.dashboard.models;
 
-import org.ayken.springbackend.features.helpdesk.tickets.infrastructure.persistence.TicketEntity;
+import org.ayken.springbackend.features.helpdesk.tickets.infrastructure.persistence.TicketMetadataProjection;
 import org.ayken.springbackend.features.helpdesk.tickets.models.TicketStatus;
 
 import java.time.Duration;
@@ -20,7 +20,7 @@ public record DashboardMetrics(
 ) {
 
     public static DashboardMetrics compute(
-            List<TicketEntity> tickets,
+            List<TicketMetadataProjection> tickets,
             Map<Long, String> productNames,
             Instant now
     ) {
@@ -36,7 +36,7 @@ public record DashboardMetrics(
         long totalResolutionHours = 0;
         long doneCount = 0;
 
-        for (TicketEntity ticket : tickets) {
+        for (TicketMetadataProjection ticket : tickets) {
             byStatus.merge(ticket.getStatus().name(), 1L, Long::sum);
             byPriority.merge(ticket.getPriority().name(), 1L, Long::sum);
             byType.merge(ticket.getType().name(), 1L, Long::sum);
@@ -45,7 +45,7 @@ public record DashboardMetrics(
             if (ticket.getCreatedAt().isAfter(sevenDaysAgo)) last7++;
             if (ticket.getCreatedAt().isAfter(thirtyDaysAgo)) last30++;
 
-            if (ticket.getStatus() == TicketStatus.RESOLVED && ticket.getUpdatedAt() != null) {
+            if (ticket.getStatus() == TicketStatus.DONE && ticket.getUpdatedAt() != null) {
                 totalResolutionHours += Duration.between(
                         ticket.getCreatedAt(), ticket.getUpdatedAt()
                 ).toHours();

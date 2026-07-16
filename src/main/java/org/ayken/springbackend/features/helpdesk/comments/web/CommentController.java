@@ -44,8 +44,12 @@ public class CommentController {
     }
 
     @GetMapping("/tickets/{ticketId}/comments")
-    public ResponseEntity<List<CommentResponseDTO>> list(@PathVariable Long ticketId) {
-        return ResponseEntity.ok(listCommentsAction.execute(ticketId));
+    public ResponseEntity<List<CommentResponseDTO>> list(
+            @PathVariable Long ticketId,
+            @AuthenticationPrincipal AuthenticatedUser caller
+    ) {
+        assert caller != null;
+        return ResponseEntity.ok(listCommentsAction.execute(ticketId, caller));
     }
 
     @DeleteMapping("/comments/{id}")

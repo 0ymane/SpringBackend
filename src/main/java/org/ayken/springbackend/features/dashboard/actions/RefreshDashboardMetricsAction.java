@@ -3,7 +3,7 @@ package org.ayken.springbackend.features.dashboard.actions;
 import org.ayken.springbackend.features.dashboard.infrastructure.DashboardCache;
 import org.ayken.springbackend.features.dashboard.models.DashboardMetrics;
 import org.ayken.springbackend.features.helpdesk.products.infrastructure.persistence.ProductRepository;
-import org.ayken.springbackend.features.helpdesk.tickets.infrastructure.persistence.TicketEntity;
+import org.ayken.springbackend.features.helpdesk.tickets.infrastructure.persistence.TicketMetadataProjection;
 import org.ayken.springbackend.features.helpdesk.tickets.infrastructure.persistence.TicketRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -35,7 +35,7 @@ public final class RefreshDashboardMetricsAction {
             fixedRateString = "${dashboard.refresh.ms:300000}"
     )
     public void execute() {
-        List<TicketEntity> tickets = ticketRepository.findAll();
+        List<TicketMetadataProjection> tickets = ticketRepository.findAllMetadata();
 
         Map<Long, String> productNames = productRepository.findAll().stream()
                 .collect(Collectors.toMap(p -> p.getId(), p -> p.getName()));

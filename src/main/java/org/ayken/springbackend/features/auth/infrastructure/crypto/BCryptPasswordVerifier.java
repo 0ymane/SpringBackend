@@ -8,7 +8,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class BCryptPasswordVerifier {
 
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+    private final BCryptPasswordEncoder encoder;
+
+    public BCryptPasswordVerifier(BCryptPasswordEncoder encoder) {
+        this.encoder = encoder;
+    }
 
     public PasswordHash hash(Password password) {
         return new PasswordHash(encoder.encode(password.value()));

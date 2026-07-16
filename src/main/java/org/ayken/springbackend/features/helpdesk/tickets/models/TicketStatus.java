@@ -4,18 +4,18 @@ import java.util.Map;
 import java.util.Set;
 
 public enum TicketStatus {
-    OPEN,
+    BACKLOG,
     IN_PROGRESS,
-    RESOLVED,
-    CLOSED,
-    REOPENED;
+    IN_REVIEW,
+    DONE,
+    CANCELLED;
 
     private static final Map<TicketStatus, Set<TicketStatus>> ALLOWED_TRANSITIONS = Map.of(
-            OPEN, Set.of(IN_PROGRESS, CLOSED),
-            IN_PROGRESS, Set.of(RESOLVED, OPEN, CLOSED),
-            RESOLVED, Set.of(CLOSED, REOPENED),
-            CLOSED, Set.of(REOPENED),
-            REOPENED, Set.of(IN_PROGRESS, CLOSED)
+            BACKLOG, Set.of(IN_PROGRESS, CANCELLED),
+            IN_PROGRESS, Set.of(IN_REVIEW, CANCELLED),
+            IN_REVIEW, Set.of(DONE, CANCELLED),
+            DONE, Set.of(),
+            CANCELLED, Set.of()
     );
 
     public boolean canTransitionTo(TicketStatus target) {

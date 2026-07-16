@@ -20,18 +20,32 @@ public class CommentEntity {
     @Column(name = "ticket_id", nullable = false)
     private Long ticketId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ticket_id", referencedColumnName = "id", insertable = false, updatable = false)
+    @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
+    private org.ayken.springbackend.features.helpdesk.tickets.infrastructure.persistence.TicketEntity ticket;
+
     @Column(name = "author_id", nullable = false)
     private Long authorId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id", referencedColumnName = "id", insertable = false, updatable = false)
+    @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
+    private org.ayken.springbackend.features.auth.infrastructure.persistence.UserEntity author;
+
+    @Column(name = "is_internal", nullable = false)
+    private boolean isInternal;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     protected CommentEntity() {}
 
-    public CommentEntity(String content, Long ticketId, Long authorId) {
+    public CommentEntity(String content, Long ticketId, Long authorId, boolean isInternal) {
         this.content = content;
         this.ticketId = ticketId;
         this.authorId = authorId;
+        this.isInternal = isInternal;
     }
 
     @PrePersist

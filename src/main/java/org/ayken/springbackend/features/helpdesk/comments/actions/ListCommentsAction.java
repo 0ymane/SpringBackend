@@ -1,5 +1,7 @@
 package org.ayken.springbackend.features.helpdesk.comments.actions;
 
+import org.ayken.springbackend.features.auth.models.AuthenticatedUser;
+import org.ayken.springbackend.features.auth.models.Role;
 import org.ayken.springbackend.features.helpdesk.comments.dtos.CommentResponseDTO;
 import org.ayken.springbackend.features.helpdesk.comments.infrastructure.persistence.CommentRepository;
 import org.springframework.stereotype.Component;
@@ -15,12 +17,13 @@ public final class ListCommentsAction {
         this.commentRepository = commentRepository;
     }
 
-    public List<CommentResponseDTO> execute(Long ticketId) {
+    public List<CommentResponseDTO> execute(Long ticketId, AuthenticatedUser caller) {
         return commentRepository.findByTicketId(ticketId).stream()
+                .filter(e -> !e.isInternal() || caller.role() != Role.CLIENT)
                 .map(e -> new CommentResponseDTO(
                         e.getId(), e.getContent(),
                         e.getTicketId(), e.getAuthorId(),
-                        e.getCreatedAt()
+                        e.getCreatedAt(), e.isInternal()
                 ))
                 .toList();
     }

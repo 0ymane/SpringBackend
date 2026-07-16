@@ -32,7 +32,19 @@ public class UserRepository {
         return jpaRepository.findAll();
     }
 
+    public List<UserEntity> findAllById(List<Long> ids) {
+        return jpaRepository.findAllById(ids);
+    }
+
     public Optional<UserEntity> findById(Long id) {
         return jpaRepository.findById(id);
+    }
+
+    public List<UserEntity> searchUsers(String query, int limit) {
+        return jpaRepository.searchUsers(query.toLowerCase(), org.springframework.data.domain.PageRequest.of(0, limit));
+    }
+
+    public List<UserEntity> searchMentions(String keyword) {
+        return jpaRepository.searchMentions(keyword.toLowerCase());
     }
 }

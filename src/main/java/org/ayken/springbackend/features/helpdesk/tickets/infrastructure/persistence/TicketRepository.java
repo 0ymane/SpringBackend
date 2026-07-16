@@ -30,6 +30,20 @@ public class TicketRepository {
         return jpaRepository.findByProductId(productId);
     }
 
+    public List<TicketMetadataProjection> findAllMetadata() {
+        return jpaRepository.findAllMetadata();
+    }
+
+    public List<TicketEntity> searchTickets(String query, boolean isClient, Long callerId, Long excludeId, int limit) {
+        return jpaRepository.searchTickets(
+                query.toLowerCase(),
+                isClient,
+                callerId,
+                excludeId,
+                org.springframework.data.domain.PageRequest.of(0, limit)
+        );
+    }
+
     public void delete(TicketEntity entity) {
         jpaRepository.delete(entity);
     }

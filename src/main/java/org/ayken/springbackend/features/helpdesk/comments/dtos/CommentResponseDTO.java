@@ -7,5 +7,6 @@ public record CommentResponseDTO (
         String content,
         Long ticketId,
         Long authorId,
-        Instant createdAt
+        Instant createdAt,
+        Boolean isInternal
 ) {}

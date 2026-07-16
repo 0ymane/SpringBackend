@@ -39,6 +39,9 @@ public class JwtService {
 
         String raw = Jwts.builder()
                 .subject(user.getEmail())
+                .claim("id", user.getId())
+                .claim("name", user.getName())
+                .claim("role", user.getRole().name())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
                 .signWith(signingKey)
@@ -49,6 +52,8 @@ public class JwtService {
 
     public Optional<Email> extractEmail(String raw) {
         try {
+            // Note: verification with signingKey implicitly validates the 'exp' (expiration) claim.
+            // If the token has expired, parseSignedClaims throws ExpiredJwtException.
             String subject = Jwts.parser()
                     .verifyWith(signingKey)
                     .build()

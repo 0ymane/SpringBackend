@@ -30,6 +30,13 @@ public class ProductRepository {
         return jpaRepository.existsByKey(key);
     }
 
+    public List<ProductEntity> searchProducts(String query, int limit) {
+        return jpaRepository.searchProducts(
+                query.toLowerCase(),
+                org.springframework.data.domain.PageRequest.of(0, limit)
+        );
+    }
+
     public void delete(ProductEntity entity) {
         jpaRepository.delete(entity);
     }

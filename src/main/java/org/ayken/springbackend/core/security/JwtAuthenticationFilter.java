@@ -9,6 +9,7 @@ import org.ayken.springbackend.features.auth.infrastructure.persistence.UserRepo
 import org.ayken.springbackend.features.auth.models.AuthenticatedUser;
 import org.ayken.springbackend.features.auth.models.Email;
 import org.jspecify.annotations.NonNull;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -55,15 +56,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
 
-        jwtService.extractEmail(raw).flatMap(email -> userRepository.findByEmail(email.value())).ifPresent(userEntity -> {
-            AuthenticatedUser user = new AuthenticatedUser(
-                    userEntity.getId(),
-                    new Email(userEntity.getEmail()),
-                    userEntity.getName(),
-                    userEntity.getRole()
-            );
-            setAuthentication(user);
-        });
+        jwtService.extractAuthenticatedUser(raw).ifPresent(this::setAuthentication);
 
         filterChain.doFilter(request, response);
     }
@@ -71,7 +64,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void setAuthentication(AuthenticatedUser user) {
         UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(user, null, List.of());
+                new UsernamePasswordAuthenticationToken(user, null, List.of(new SimpleGrantedAuthority("ROLE_" + user.role().name())));
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }

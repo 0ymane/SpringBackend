@@ -23,6 +23,7 @@ public class TicketController {
     private final UpdateTicketAction updateTicketAction;
     private final DeleteTicketAction deleteTicketAction;
     private final TransitionTicketStatusAction transitionTicketStatusAction;
+    private final GetTicketTimelineAction getTicketTimelineAction;
 
     public TicketController(
             CreateTicketAction createTicketAction,
@@ -30,7 +31,8 @@ public class TicketController {
             ListTicketsAction listTicketsAction,
             UpdateTicketAction updateTicketAction,
             DeleteTicketAction deleteTicketAction,
-            TransitionTicketStatusAction transitionTicketStatusAction
+            TransitionTicketStatusAction transitionTicketStatusAction,
+            GetTicketTimelineAction getTicketTimelineAction
     ) {
         this.createTicketAction = createTicketAction;
         this.getTicketAction = getTicketAction;
@@ -38,6 +40,7 @@ public class TicketController {
         this.updateTicketAction = updateTicketAction;
         this.deleteTicketAction = deleteTicketAction;
         this.transitionTicketStatusAction = transitionTicketStatusAction;
+        this.getTicketTimelineAction = getTicketTimelineAction;
     }
 
     @PostMapping("/products/{productId}/tickets")
@@ -58,39 +61,62 @@ public class TicketController {
             @RequestParam(required = false) TicketStatus status,
             @RequestParam(required = false) TicketPriority priority,
             @RequestParam(required = false) TicketType type,
-            @RequestParam(required = false) Long assigneeId
+            @RequestParam(required = false) Long assigneeId,
+            @AuthenticationPrincipal AuthenticatedUser caller
     ) {
+        assert caller != null;
         return ResponseEntity.ok(
-                listTicketsAction.execute(productId, status, priority, type, assigneeId)
+                listTicketsAction.execute(productId, status, priority, type, assigneeId, caller)
         );
     }
 
     @GetMapping("/tickets/{id}")
-    public ResponseEntity<TicketResponseDTO> get(@PathVariable Long id) {
-        return ResponseEntity.ok(getTicketAction.execute(id));
+    public ResponseEntity<TicketResponseDTO> get(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AuthenticatedUser caller
+    ) {
+        assert caller != null;
+        return ResponseEntity.ok(getTicketAction.execute(id, caller));
     }
 
     @PutMapping("/tickets/{id}")
     public ResponseEntity<TicketResponseDTO> update(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateTicketRequestDTO request
+            @Valid @RequestBody UpdateTicketRequestDTO request,
+            @AuthenticationPrincipal AuthenticatedUser caller
     ) {
-        return ResponseEntity.ok(updateTicketAction.execute(id, request));
+        assert caller != null;
+        return ResponseEntity.ok(updateTicketAction.execute(id, request, caller));
     }
 
     @DeleteMapping("/tickets/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        deleteTicketAction.execute(id);
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AuthenticatedUser caller
+    ) {
+        assert caller != null;
+        deleteTicketAction.execute(id, caller);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/tickets/{id}/status")
     public ResponseEntity<TicketResponseDTO> transitionStatus(
             @PathVariable Long id,
-            @Valid @RequestBody TransitionStatusRequestDTO request
+            @Valid @RequestBody TransitionStatusRequestDTO request,
+            @AuthenticationPrincipal AuthenticatedUser caller
     ) {
+        assert caller != null;
         return ResponseEntity.ok(
-                transitionTicketStatusAction.execute(id, request.status())
+                transitionTicketStatusAction.execute(id, request.status(), caller)
         );
+    }
+
+    @GetMapping("/tickets/{id}/timeline")
+    public ResponseEntity<List<TimelineItemDTO>> getTimeline(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AuthenticatedUser caller
+    ) {
+        assert caller != null;
+        return ResponseEntity.ok(getTicketTimelineAction.execute(id, caller));
     }
 }
